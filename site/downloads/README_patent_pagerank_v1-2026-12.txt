@@ -37,7 +37,8 @@ Files
 
 Notes
   The graph pools examiner-added and applicant-added citations. Patents granted before 1947, non-utility
-  patents and 2025-26 grants stay in the graph (their citations pass scores along) but are not in the files.
+  patents and grants after January 2025 stay in the graph (their citations pass scores along) but are not in
+  the files.
   R_p is a z-score; it can reach higher values in months with more grants, so all-years rankings by R_p
   lean toward recent, high-volume years.
 
