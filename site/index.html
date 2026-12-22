@@ -146,13 +146,17 @@ footer a { color: var(--text-3); }
 <main>
 <h1>Patent PageRank</h1>
 <p class="byline">Data for “Searching for Innovation: Understanding Patent Impact with Google’s PageRank Algorithm,” by David S. Abrams and Elliott Ash (working paper, 2026).</p>
-<p class="lede">PageRank scores for 9,347,886 US utility patents granted from 1947 through 2025. A citation count treats every citing patent equally. PageRank weights each citation by the citing patent’s own score and divides it across that patent’s reference list, so it credits influence that travels through chains of citations. Look up a patent, browse the top patents by period and field, or download the data.</p>
+<p class="lede">PageRank scores for 9,347,886 US utility patents granted from 1947 through 2025. A citation count treats every citing patent equally. PageRank weights each citation by the citing patent’s own score and divides it across that patent’s reference list, so it credits influence that travels through chains of citations. Download the data, look up a patent, or browse the top patents by period and field.</p>
 <div class="stats">
   <div class="stat"><div class="v" id="s-n">9.35M</div><div class="l">utility patents scored</div></div>
   <div class="stat"><div class="v">1947–2025</div><div class="l">grant years (most 2025 grants excluded)</div></div>
   <div class="stat"><div class="v">160M</div><div class="l">citations among 12.0M US patents</div></div>
 </div>
-<nav class="toc" aria-label="On this page"><a href="#lookup">Look up a patent</a><a href="#top">Top patents</a><a href="#charts">Charts</a><a href="#download">Download</a><a href="#about">About the measures</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#download">Download</a><a href="#lookup">Look up a patent</a><a href="#top">Top patents</a><a href="#charts">Charts</a><a href="#columns">Columns</a><a href="#about">About the measures</a></nav>
+
+<h2 id="download">Download the data</h2>
+<p class="narrow">One row for each of the 9,347,886 patents the paper analyzes. Use the Parquet file in Python or R; the gzipped CSV holds the same rows and columns, which are <a href="#columns">described below</a>.</p>
+<div class="tablewrap dl"><table><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col" class="num">Size</th></tr></thead><tbody id="dl-body"></tbody></table></div>
 
 <h2 id="lookup">Look up a patent</h2>
 <form id="lookup-form" class="controls" autocomplete="off">
@@ -203,10 +207,7 @@ footer a { color: var(--text-3); }
   </div>
 </div>
 
-<h2 id="download">Download the data</h2>
-<p class="narrow">One row for each of the 9,347,886 patents the paper analyzes. Use the Parquet file in Python or R; the gzipped CSV holds the same rows and columns.</p>
-<div class="tablewrap dl"><table><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col" class="num">Size</th></tr></thead><tbody id="dl-body"></tbody></table></div>
-<h3>Columns</h3>
+<h2 id="columns">Columns in the data files</h2>
 <dl class="dict">
   <dt>publication_number</dt><dd>Google Patents publication number, e.g. US-6285999-B1</dd>
   <dt>title</dt><dd>English title from Google Patents</dd>
