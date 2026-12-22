@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patent PageRank: scores for 9.35 million US patents — Abrams &amp; Ash</title>
+<meta name="description" content="PageRank and citation scores for 9.35 million US utility patents granted 1947–2025: look up a patent, browse the top patents by period and field, and download the data.">
+<link rel="canonical" href="https://elliottash.com/patents/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fafaf9; --surface: #ffffff; --line: #e7e5e4; --line-strong: #d6d3d1;
+  --text: #1c1917; --text-2: #57534e; --text-3: #78716c;
+  --link: #2563eb; --link-hover: #1e40af;
+  --series-1: #257de0; --muted-series: #a8a29e;
+  --seq: #cce3fd,#9dc8f7,#6aabf1,#338ced,#2370cd,#1757ac,#0e3d7e;
+  --empty: #f0efee; --active: rgba(37,125,224,.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #161514; --surface: #1f1e1d; --line: #33312f; --line-strong: #44403c;
+    --text: #efefef; --text-2: #b5b0ab; --text-3: #a19b95;
+    --link: #6aabf1; --link-hover: #9dc8f7;
+    --series-1: #338ced; --muted-series: #6b6560;
+    --seq: #0e3d7e,#0f4a96,#1757ac,#2370cd,#338ced,#6aabf1,#b6d5f8;
+    --empty: #2a2928; --active: rgba(51,140,237,.12);
+  }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+* { box-sizing: border-box; }
+html { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.65; color: var(--text); background: var(--bg); }
+body { margin: 0; }
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+h1, h2, h3 { font-weight: 600; line-height: 1.25; }
+h1 { font-size: 1.9rem; margin: 0 0 .5rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; margin: 3rem 0 .5rem; scroll-margin-top: 4.5rem; }
+h3 { font-size: 1rem; margin: 1.5rem 0 .4rem; }
+p { margin: .5rem 0 1rem; }
+.prose p, .narrow { max-width: 46rem; }
+header.site { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(4px); position: sticky; top: 0; z-index: 10; }
+header.site nav { max-width: 1080px; margin: 0 auto; padding: .75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; font-size: .875rem; }
+header.site .home { font-weight: 600; color: var(--text); letter-spacing: .02em; }
+header.site .links { display: flex; gap: 1.25rem; }
+header.site .links a { color: var(--text-2); }
+main { max-width: 1080px; margin: 0 auto; padding: 2.5rem 1.5rem 1rem; }
+.byline { font-size: .92rem; color: var(--text-2); margin: 0 0 1rem; max-width: 46rem; }
+.lede { font-size: 1.05rem; color: var(--text); max-width: 46rem; }
+.stats { display: flex; flex-wrap: wrap; gap: 1.25rem 2.5rem; margin: 1.75rem 0 .5rem; }
+.stat .v { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: .8rem; color: var(--text-2); }
+.toc { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .875rem; margin-top: 1.5rem; }
+.toc a { white-space: nowrap; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.4rem; }
+.controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; margin: .75rem 0 1rem; }
+.controls label { display: flex; flex-direction: column; font-size: .75rem; color: var(--text-2); gap: .2rem; font-weight: 500; }
+select, input[type=text], button { font: inherit; font-size: .875rem; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px; padding: .4rem .6rem; }
+#lookup-form label { flex: 1 1 14rem; max-width: 24rem; }
+input[type=text] { width: 100%; }
+button { cursor: pointer; }
+button.primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
+button.primary:hover { opacity: .88; }
+button.primary:disabled { opacity: .5; cursor: progress; }
+button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); padding: .4rem .85rem; }
+button.secondary:hover { border-color: var(--text-3); }
+.hint { font-size: .8rem; color: var(--text-3); }
+.muted { color: var(--text-2); }
+.examples { font-size: .82rem; color: var(--text-2); margin: -.35rem 0 .75rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.examples button { font-size: .8rem; padding: .15rem .6rem; border-radius: 999px; background: var(--surface); color: var(--link); border: 1px solid var(--line-strong); }
+.examples button:hover { border-color: var(--link); }
+/* lookup result */
+#lookup-out { margin-top: 1rem; display: none; }
+#lookup-out:focus { outline: none; }
+#lookup-out .title { font-size: 1.1rem; font-weight: 600; margin: 0 0 .15rem; }
+#lookup-out .sub { font-size: .85rem; color: var(--text-2); margin-bottom: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem 1.5rem; }
+.metric .l { font-size: .75rem; color: var(--text-2); font-weight: 500; }
+.metric .v { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.metric .n { font-size: .75rem; color: var(--text-3); }
+.pbar { position: relative; height: 6px; background: var(--empty); border-radius: 3px; margin-top: .35rem; }
+.pbar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--series-1); }
+/* table */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+th, td { padding: .5rem .65rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .72rem; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; background: var(--surface); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th.active, td.active { background: var(--active); }
+td.active { font-weight: 600; }
+th.active { color: var(--text); }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: color-mix(in srgb, var(--series-1) 5%, transparent); }
+td.t { min-width: 15rem; }
+.pn { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pnum { background: none; border: none; padding: 0; color: var(--link); font-size: .85rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.pnum:hover { text-decoration: underline; }
+.ext { font-size: .75rem; margin-left: .3rem; }
+.more { margin-top: .75rem; display: flex; gap: .75rem; align-items: center; }
+/* charts */
+.charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1.25rem; }
+@media (max-width: 820px) { .charts { grid-template-columns: 1fr; } }
+.chart h3 { margin: 0 0 .2rem; }
+.chart .cap { font-size: .8rem; color: var(--text-2); margin: 0 0 .75rem; }
+svg text { fill: var(--text-2); font-size: 11px; font-family: inherit; }
+.legend { display: flex; gap: .5rem 1rem; font-size: .75rem; color: var(--text-2); align-items: center; flex-wrap: wrap; margin-top: .4rem; }
+.legend .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: .35rem; vertical-align: middle; }
+.legend button { background: none; border: none; padding: .1rem 0; font-size: .75rem; color: var(--text-2); }
+.legend button:hover, .legend button[aria-pressed=true] { color: var(--text); }
+.legend button[aria-pressed=true] { font-weight: 600; }
+.ramp { display: inline-flex; height: 8px; width: 120px; border-radius: 2px; overflow: hidden; vertical-align: middle; margin: 0 .35rem; }
+.ramp span { flex: 1; }
+.zero { display: inline-block; width: 10px; height: 8px; border-radius: 2px; background: var(--empty); border: 1px solid var(--line-strong); vertical-align: middle; margin-right: .3rem; }
+#tip { position: fixed; pointer-events: none; background: var(--text); color: var(--bg); font-size: .78rem; line-height: 1.4; padding: .4rem .55rem; border-radius: 6px; display: none; z-index: 30; max-width: 260px; }
+/* downloads */
+.dl td:first-child a { overflow-wrap: anywhere; }
+dl.dict { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; font-size: .85rem; margin: .5rem 0; }
+dl.dict dt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; color: var(--text); }
+dl.dict dd { margin: 0; color: var(--text-2); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82em; background: var(--empty); padding: .05rem .3rem; border-radius: 4px; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; font-size: .8rem; overflow-x: auto; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { border-top: 1px solid var(--line); margin-top: 4rem; }
+footer div { max-width: 1080px; margin: 0 auto; padding: 1.5rem; font-size: .875rem; color: var(--text-3); display: flex; justify-content: space-between; }
+footer a { color: var(--text-3); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+@media (max-width: 640px) {
+  main { padding: 2rem 1.1rem 1rem; }
+  dl.dict { grid-template-columns: 1fr; gap: .1rem; }
+  dl.dict dd { margin-bottom: .6rem; }
+  th, td { padding: .45rem .5rem; }
+  td.t { min-width: 11rem; }
+  .dl th:nth-child(2), .dl td:nth-child(2) { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="site"><nav>
+  <a class="home" href="/">Elliott Ash</a>
+  <div class="links"><a href="/research">Research</a><a href="/music">Music</a></div>
+</nav></header>
+
+<main>
+<h1>Patent PageRank</h1>
+<p class="byline">Data for “Searching for Innovation: Understanding Patent Impact with Google’s PageRank Algorithm,” by David S. Abrams and Elliott Ash (working paper, 2026).</p>
+<p class="lede">PageRank scores for 9,347,886 US utility patents granted from 1947 through 2025. A citation count treats every citing patent equally. PageRank weights each citation by the citing patent’s own score and divides it across that patent’s reference list, so it credits influence that travels through chains of citations. Look up a patent, browse the top patents by period and field, or download the data.</p>
+<div class="stats">
+  <div class="stat"><div class="v" id="s-n">9.35M</div><div class="l">utility patents scored</div></div>
+  <div class="stat"><div class="v">1947–2025</div><div class="l">grant years (most 2025 grants excluded)</div></div>
+  <div class="stat"><div class="v">160M</div><div class="l">citations among 12.0M US patents</div></div>
+</div>
+<nav class="toc" aria-label="On this page"><a href="#lookup">Look up a patent</a><a href="#top">Top patents</a><a href="#charts">Charts</a><a href="#download">Download</a><a href="#about">About the measures</a></nav>
+
+<h2 id="lookup">Look up a patent</h2>
+<form id="lookup-form" class="controls" autocomplete="off">
+  <label>US patent number<input type="text" id="lookup-in" placeholder="e.g. 6285999, US-4237224-A, or a Google Patents link"></label>
+  <button type="submit" class="primary" id="lookup-btn">Look up</button>
+</form>
+<div class="examples">Try:
+  <button type="button" data-n="6285999">PageRank (US 6,285,999)</button>
+  <button type="button" data-n="4683202">PCR (US 4,683,202)</button>
+  <button type="button" data-n="4237224">Cohen–Boyer (US 4,237,224)</button>
+</div>
+<div id="lookup-msg" class="muted" aria-live="polite"></div>
+<div id="lookup-out" class="card" tabindex="-1"></div>
+
+<h2 id="top">Top patents</h2>
+<p class="muted narrow">Rank patents within a grant period and technology field. Every measure compares a patent with patents of the same age, so patents from different decades can be ranked together.</p>
+<div class="controls" id="top-controls">
+  <label>Grant period<select id="f-period"></select></label>
+  <label>Technology field (CPC section)<select id="f-sec"></select></label>
+  <label>Rank by<select id="f-meas">
+    <option value="tech">Age-and-field PageRank (preferred)</option>
+    <option value="R_p">PageRank, R(p)</option>
+    <option value="R_c">Citations, R(c)</option>
+    <option value="div">Percentile gap: PageRank minus citations</option>
+  </select></label>
+</div>
+<p id="top-note" class="hint narrow" style="margin:-.4rem 0 .6rem"></p>
+<div class="tablewrap"><table id="top-table">
+  <thead><tr></tr></thead>
+  <tbody></tbody>
+</table></div>
+<div class="more"><button class="secondary" id="top-more" type="button">Show more</button><span class="hint" id="top-count"></span></div>
+
+<h2 id="charts">Where PageRank and citation counts diverge</h2>
+<div class="controls"><label>Technology field (CPC section)<select id="c-sec"></select></label></div>
+<div class="charts">
+  <div class="chart card">
+    <h3>PageRank percentile vs. citation percentile</h3>
+    <p class="cap">Patents per 2×2 percentile cell, with percentiles computed within grant month (tied ranks averaged). Cells above the diagonal rank higher on PageRank than on citations.</p>
+    <svg id="heat" viewBox="0 0 400 400" width="100%" role="img" aria-label="Heatmap of PageRank percentile against citation percentile"></svg>
+    <div class="legend"><span><span class="zero"></span>0</span><span id="heat-lo">1</span><span class="ramp" id="heat-ramp"></span><span id="heat-hi"></span><span>patents (log scale)</span></div>
+  </div>
+  <div class="chart card">
+    <h3>Mean percentile gap by field, 1947–2024</h3>
+    <p class="cap">PageRank percentile minus citation percentile, averaged over a field’s patents granted each year. A field sits above zero when its patents are cited by higher-PageRank patents, or by patents with shorter reference lists, than their citation counts imply. Across all fields the gap is zero by construction. 2025 is left out because most 2025 grants are not scored.</p>
+    <svg id="line" viewBox="0 0 560 360" width="100%" role="img" aria-label="Line chart of mean percentile gap by technology field and grant year"></svg>
+    <div class="legend" id="line-legend"></div>
+  </div>
+</div>
+
+<h2 id="download">Download the data</h2>
+<p class="narrow">One row for each of the 9,347,886 patents the paper analyzes. Use the Parquet file in Python or R; the gzipped CSV holds the same rows and columns.</p>
+<div class="tablewrap dl"><table><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col" class="num">Size</th></tr></thead><tbody id="dl-body"></tbody></table></div>
+<h3>Columns</h3>
+<dl class="dict">
+  <dt>publication_number</dt><dd>Google Patents publication number, e.g. US-6285999-B1</dd>
+  <dt>title</dt><dd>English title from Google Patents</dd>
+  <dt>grant_date</dt><dd>Grant date, YYYYMMDD</dd>
+  <dt>filing_year</dt><dd>Year the application was filed</dd>
+  <dt>cpc_code, cpc_section</dt><dd>Primary Cooperative Patent Classification code and its section (A–H)</dd>
+  <dt>forward_citations</dt><dd>Citations received from later US patents</dd>
+  <dt>backward_citations</dt><dd>US patents this patent cites</dd>
+  <dt>pagerank</dt><dd>Raw PageRank on the US-grant citation graph (damping 0.85); sums to one over all 12.0 million graph nodes</dd>
+  <dt>R_p</dt><dd>Raw PageRank standardized within grant month: (score − month mean) / month standard deviation</dd>
+  <dt>R_c</dt><dd>Forward citations standardized the same way</dd>
+  <dt>R_p_pct_month, R_c_pct_month</dt><dd>Percentile of R(p) or R(c) among patents granted the same month, with tied patents sharing the average rank</dd>
+  <dt>pr_age_adj</dt><dd>PageRank divided by the mean PageRank of patents filed the same year (1 = average)</dd>
+  <dt>pr_age_tech_adj</dt><dd>PageRank divided by the mean of patents filed the same year in the same CPC section; empty for cells with fewer than 20 patents</dd>
+</dl>
+<h3>Loading the data</h3>
+<pre>import pandas as pd
+url = "https://elliottash.com/patents/downloads/<span class="fname">patent_pagerank_scores_v1-2026-12.parquet</span>"
+df = pd.read_parquet(url)
+df.sort_values("pr_age_tech_adj", ascending=False).head(20)</pre>
+
+<div class="prose">
+<h2 id="about">About the measures</h2>
+<p>We build the citation graph from Google Patents Public Data (extracted June 2026): every citation from a US granted patent to another US granted patent, about 12.0 million patents and 160 million citations, with examiner-added and applicant-added citations pooled. PageRank (damping 0.85, with the score of patents that cite nothing spread evenly) treats a citation as a vote weighted by the citing patent’s own score and divided across the patents it cites. A citation from a central, much-built-upon patent counts for more, and a citation from a long reference list counts for less.</p>
+<p>Patents granted before 1947, non-utility patents, and 2025–26 grants stay in the graph, so their citations pass scores along; they are left out of the rankings and the files.</p>
+<p>Raw PageRank and raw citation counts both favor older patents, which have had more time to be cited. R(p) and R(c) compare each patent with patents granted in the same calendar month. The age-and-field measure compares a patent with patents filed in the same year and CPC section, which also removes differences in how densely fields cite; the paper prefers it for comparing patents across years and fields. A z-score such as R(p) can reach higher values in months with more grants, so all-years rankings by R(p) lean toward recent, high-volume years.</p>
+<p>Scores reflect citations recorded through June 2026. Patents granted in 2025 and 2026 have had little time to be cited, and the paper drops most 2025 grants and all 2026 grants for that reason; the files include only the patents the paper keeps.</p>
+<h3>Citation</h3>
+<p>Abrams, David S., and Elliott Ash. “Searching for Innovation: Understanding Patent Impact with Google’s PageRank Algorithm.” Working paper, 2026.</p>
+<p class="muted">Patent titles, dates, classifications and citations come from <a href="https://console.cloud.google.com/marketplace/product/google_patents_public_datasets/google-patents-public-data">Google Patents Public Data</a> (CC BY 4.0). The scores are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; please cite the paper above. The code that builds the scores is on <a href="https://github.com/elliottash/patent-pagerank">GitHub</a> (MIT license).</p>
+</div>
+</main>
+
+<footer><div><span>Elliott Ash · ETH Zurich</span><span><a href="mailto:e@elliottash.com">e@elliottash.com</a></span></div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+const SECTIONS = { all: 'All fields', A: 'A · Human necessities', B: 'B · Operations and transport', C: 'C · Chemistry and metallurgy',
+  D: 'D · Textiles and paper', E: 'E · Fixed constructions', F: 'F · Mechanical engineering', G: 'G · Physics', H: 'H · Electricity' };
+const MEAS_NOTE = {
+  tech: 'PageRank divided by the mean for patents filed the same year in the same CPC section (1 = mean). The paper’s preferred measure for comparing across years and fields.',
+  R_p: 'PageRank z-score within grant month. Over long periods this ranking leans toward high-volume grant months, where extreme z-scores run larger.',
+  R_c: 'Forward-citation z-score within grant month.',
+  div: 'Patents cited by high-PageRank patents despite few citations: grant-month PageRank percentile minus citation percentile, cited patents only. Many have a single citation from a central patent.'
+};
+const MEAS_COL = { tech: 'tech', R_p: 'rp', R_c: 'rc', div: 'gap' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate = d => { d = String(d); return `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`; };
+const blank = x => x === null || x === undefined || x === '' || Number.isNaN(+x);
+const fmt = (x, k = 2) => blank(x) ? '–' : (+x).toFixed(k);
+const signed = (x, k = 1) => blank(x) ? '–' : ((+x > 0 ? '+' : '') + (+x).toFixed(k));
+const nfmt = n => (+n).toLocaleString('en-US');
+const gp = n => `https://patents.google.com/patent/US${n}`;
+const tip = $('#tip');
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.display = 'block';
+  const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+const hideTip = () => tip.style.display = 'none';
+addEventListener('scroll', hideTip, { passive: true });
+document.addEventListener('touchstart', e => { if (!e.target.closest('svg')) hideTip(); }, { passive: true });
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const getJSON = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+// ---------- lookup ----------
+const shardCache = new Map();
+async function getShard(k) {
+  if (shardCache.has(k)) return shardCache.get(k);
+  const p = fetch(`data/shards/${k}.tsv`).then(r => r.ok ? r.text() : '').catch(() => { shardCache.delete(k); return ''; });
+  shardCache.set(k, p);
+  if (shardCache.size > 12) shardCache.delete(shardCache.keys().next().value);
+  return p;
+}
+function parseNumber(raw) {
+  const s = String(raw).toUpperCase().replace(/[,\s]/g, '');
+  const m = s.match(/PATENTS\.GOOGLE\.COM\/PATENT\/US0*(\d{6,8})/) || s.match(/^(?:US-?)?0*(\d{6,8})(?:-?[A-Z]\d*)?$/);
+  return m ? +m[1] : null;
+}
+async function lookup(raw, { push = true, focus = false } = {}) {
+  const msg = $('#lookup-msg'), out = $('#lookup-out'), btn = $('#lookup-btn');
+  const num = parseNumber(raw);
+  out.style.display = 'none';
+  if (!num) { msg.textContent = 'Enter a US patent number, such as 6285999, or paste a Google Patents link.'; return; }
+  msg.textContent = 'Looking up…'; btn.disabled = true;
+  const text = await getShard(Math.floor(num / 10000));
+  btn.disabled = false;
+  let line = null;
+  if (text.startsWith(num + '\t')) line = text.slice(0, text.indexOf('\n'));
+  else { const i = text.indexOf('\n' + num + '\t'); if (i >= 0) { const j = text.indexOf('\n', i + 1); line = text.slice(i + 1, j < 0 ? undefined : j); } }
+  if (!line) { msg.innerHTML = `US ${nfmt(num)} is not in the data. The site covers utility patents granted from 1947 through 2025; design, plant and reissue patents are not scored. <a href="${gp(num)}" target="_blank" rel="noopener">View it on Google Patents ↗</a>`; return; }
+  const [n, title, gd, fy, cpc, fc, bc, rp, rc, pp, pc, tech] = line.split('\t');
+  msg.textContent = '';
+  const bar = v => blank(v) ? '' : `<div class="pbar"><span style="width:${Math.max(1, +v)}%"></span></div>`;
+  out.innerHTML = `
+    <p class="title">${esc(title) || '(no English title)'}</p>
+    <div class="sub">US ${nfmt(n)} · granted ${fmtDate(gd)} · filed ${fy || '–'} · CPC ${esc(cpc) || '–'} · <a href="${gp(n)}" target="_blank" rel="noopener">Google Patents ↗</a></div>
+    <div class="metrics">
+      <div class="metric"><div class="l">Age-and-field PageRank</div><div class="v">${fmt(tech)}</div><div class="n">${blank(tech) ? 'not computed: fewer than 20 patents in its filing year and CPC section' : '1 = mean for its filing year and CPC section'}</div></div>
+      <div class="metric"><div class="l">PageRank percentile</div><div class="v">${fmt(pp, 1)}</div>${bar(pp)}<div class="n">within grant month, 0–100</div></div>
+      <div class="metric"><div class="l">Citation percentile</div><div class="v">${fmt(pc, 1)}</div>${bar(pc)}<div class="n">within grant month, 0–100</div></div>
+      <div class="metric"><div class="l">R(p)</div><div class="v">${fmt(rp)}</div><div class="n">PageRank z-score within grant month (0 = month mean)</div></div>
+      <div class="metric"><div class="l">R(c)</div><div class="v">${fmt(rc)}</div><div class="n">citation z-score within grant month (0 = month mean)</div></div>
+      <div class="metric"><div class="l">Forward citations</div><div class="v">${nfmt(fc)}</div><div class="n">from later US patents · cites ${nfmt(bc)} US patents</div></div>
+    </div>`;
+  out.style.display = 'block';
+  if (push && location.hash.toLowerCase() !== `#us${n}`) history.pushState(null, '', `#us${n}`);
+  if (focus) out.focus({ preventScroll: true });
+}
+$('#lookup-form').addEventListener('submit', e => { e.preventDefault(); lookup($('#lookup-in').value); });
+document.querySelectorAll('.examples button').forEach(b => b.addEventListener('click', () => { $('#lookup-in').value = b.dataset.n; lookup(b.dataset.n); }));
+function openDetails(n) { $('#lookup-in').value = n; lookup(n, { focus: true }); $('#lookup').scrollIntoView(); }
+addEventListener('hashchange', () => { const h = location.hash.match(/^#us(\d+)$/i); if (h) { $('#lookup-in').value = h[1]; lookup(h[1], { push: false }); } });
+
+// ---------- top lists ----------
+let meta, topCache = {}, shown = 25;
+async function loadTops(key) { return topCache[key] ??= await getJSON(`data/tops/${key}.json`); }
+function headRow(meas) {
+  const act = MEAS_COL[meas];
+  const cols = [['#', 'num'], ['Patent'], ['Title'], ['Granted'], ['CPC'], ['Citations', 'num'],
+    ['Age &amp; field', 'num', 'tech', 'PageRank relative to patents filed the same year in the same CPC section'],
+    ['R(p)', 'num', 'rp', 'PageRank z-score within grant month'], ['R(c)', 'num', 'rc', 'Citation z-score within grant month'],
+    ['PR %ile', 'num', 'pp', 'PageRank percentile within grant month'], ['Cite %ile', 'num', 'pc', 'Citation percentile within grant month']];
+  if (meas === 'div') cols.push(['Gap', 'num', 'gap', 'PageRank percentile minus citation percentile']);
+  return cols.map(([t, c = '', k = '', ttl = '']) => `<th scope="col" class="${c}${k && k === act ? ' active' : ''}"${ttl ? ` title="${ttl}"` : ''}${k && k === act ? ' aria-sort="descending"' : ''}>${t}</th>`).join('');
+}
+async function renderTop() {
+  const key = $('#f-period').value, sec = $('#f-sec').value, meas = $('#f-meas').value, act = MEAS_COL[meas];
+  $('#top-note').textContent = MEAS_NOTE[meas];
+  $('#top-table thead tr').innerHTML = headRow(meas);
+  const body = $('#top-table tbody'), ncol = meas === 'div' ? 12 : 11;
+  let data;
+  try { data = await loadTops(key); } catch { body.innerHTML = `<tr><td colspan="${ncol}" class="muted">Could not load this list.</td></tr>`; return; }
+  const rows = (data[meas] && data[meas][sec]) || [];
+  const a = k => k === act ? ' active' : '';
+  body.innerHTML = rows.slice(0, shown).map((r, i) => {
+    const [n, title, gd, cpc, fc, rp, rc, pp, pc, tech] = r;
+    return `<tr><td class="num">${i + 1}</td>
+      <td class="pn"><button class="pnum" type="button" data-n="${n}" aria-label="Show scores for US ${nfmt(n)}">US ${nfmt(n)}</button><a class="ext" href="${gp(n)}" target="_blank" rel="noopener" aria-label="US ${nfmt(n)} on Google Patents" title="Google Patents">↗</a></td>
+      <td class="t">${esc(title)}</td><td class="pn">${fmtDate(gd).slice(0, 7)}</td><td class="pn" title="${esc(cpc || '')}">${esc((cpc || '').slice(0, 4))}</td>
+      <td class="num">${nfmt(fc)}</td><td class="num${a('tech')}">${fmt(tech, 1)}</td><td class="num${a('rp')}">${fmt(rp)}</td><td class="num${a('rc')}">${fmt(rc)}</td>
+      <td class="num">${fmt(pp, 1)}</td><td class="num">${fmt(pc, 1)}</td>${meas === 'div' ? `<td class="num active">${signed(pp - pc)}</td>` : ''}</tr>`;
+  }).join('') || `<tr><td colspan="${ncol}" class="muted">No patents for this choice.</td></tr>`;
+  const left = rows.length - shown;
+  $('#top-more').style.display = left > 0 ? '' : 'none';
+  $('#top-more').textContent = `Show ${Math.min(25, left)} more`;
+  $('#top-count').textContent = rows.length ? `${Math.min(shown, rows.length)} of ${rows.length} shown` : '';
+}
+$('#top-table').addEventListener('click', e => { const b = e.target.closest('.pnum'); if (b) openDetails(b.dataset.n); });
+$('#top-more').addEventListener('click', () => { shown += 25; renderTop(); });
+['#f-period', '#f-sec', '#f-meas'].forEach(s => $(s).addEventListener('change', () => { shown = 25; renderTop(); }));
+
+// ---------- charts ----------
+let charts;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const rampColors = () => cssVar('--seq').split(',').map(s => s.trim());
+const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+function renderHeat(sec) {
+  const svg = $('#heat'); svg.innerHTML = '';
+  const cells = charts.heat[sec] || [], ramp = rampColors();
+  const m = { l: 44, r: 8, t: 8, b: 40 }, W = 400, H = 400, pw = W - m.l - m.r, ph = H - m.t - m.b, cw = pw / 50, ch = ph / 50;
+  const max = Math.max(1, ...cells.map(c => c[2])), lmax = Math.log10(max);
+  el('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: cssVar('--empty') }, svg);
+  const total = cells.reduce((s, c) => s + c[2], 0);
+  for (const [x, y, n] of cells) {
+    const t = lmax > 0 ? Math.log10(n) / lmax : 1;
+    const r = el('rect', { x: m.l + x * cw, y: m.t + (49 - y) * ch, width: cw + .5, height: ch + .5, 'shape-rendering': 'crispEdges', fill: ramp[Math.min(ramp.length - 1, Math.floor(t * ramp.length))] }, svg);
+    r.addEventListener('mousemove', e => showTip(e, `PageRank pctile ${y * 2}–${y * 2 + 2}<br>Citation pctile ${x * 2}–${x * 2 + 2}<br><b>${nfmt(n)}</b> patents (${(100 * n / total).toFixed(2)}%)`));
+    r.addEventListener('mouseleave', hideTip);
+  }
+  el('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'none', stroke: cssVar('--line-strong'), 'pointer-events': 'none' }, svg);
+  const diag = { x1: m.l, y1: m.t + ph, x2: m.l + pw, y2: m.t, 'pointer-events': 'none' };
+  el('line', { ...diag, stroke: cssVar('--bg'), 'stroke-width': 3, opacity: .7 }, svg);
+  el('line', { ...diag, stroke: cssVar('--text'), 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, svg);
+  for (const v of [0, 25, 50, 75, 100]) {
+    el('text', { x: m.l + v / 100 * pw, y: H - m.b + 15, 'text-anchor': 'middle' }, svg).textContent = v;
+    el('text', { x: m.l - 6, y: m.t + ph - v / 100 * ph + 4, 'text-anchor': 'end' }, svg).textContent = v;
+  }
+  el('text', { x: m.l + pw / 2, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = 'Citation percentile';
+  el('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${m.t + ph / 2})` }, svg).textContent = 'PageRank percentile';
+  $('#heat-ramp').innerHTML = ramp.map(c => `<span style="background:${c}"></span>`).join('');
+  $('#heat-hi').textContent = kfmt(max);
+}
+const CAT = { light: ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'],
+              dark:  ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'] };
+function renderLine(sec) {
+  const svg = $('#line'); svg.innerHTML = '';
+  const W = 560, H = 360, m = { l: 46, r: 30, t: 12, b: 34 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const get = s => charts.series.filter(r => r[1] === s && r[2] >= 200 && r[0] <= 2024).map(r => ({ y: r[0], v: r[4] }));
+  const pal = CAT[matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'];
+  const secs = 'ABCDEFGH'.split('');
+  let lines = secs.map((k, i) => ({ key: k, pts: get(k), color: sec === 'all' ? pal[i] : cssVar('--muted-series'), w: sec === 'all' ? 2 : 1.2 }));
+  if (sec !== 'all') { const i = secs.indexOf(sec); const s = lines.splice(i, 1)[0]; s.color = cssVar('--series-1'); s.w = 2.5; lines.push(s); }
+  const all = lines.flatMap(l => l.pts);
+  const x0 = Math.min(...all.map(p => p.y)), x1 = Math.max(...all.map(p => p.y));
+  const lo = Math.floor(Math.min(0, ...all.map(p => p.v)) / 5) * 5, hi = Math.ceil(Math.max(0, ...all.map(p => p.v)) / 5) * 5;
+  const X = y => m.l + (y - x0) / (x1 - x0) * pw, Y = v => m.t + (hi - v) / (hi - lo) * ph;
+  for (let v = lo; v <= hi; v += 5) {
+    el('line', { x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v), stroke: v === 0 ? cssVar('--text-3') : cssVar('--line'), 'stroke-width': 1 }, svg);
+    el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg).textContent = (v > 0 ? '+' : '') + v;
+  }
+  for (let y = Math.ceil(x0 / 10) * 10; y <= x1; y += 10) el('text', { x: X(y), y: H - m.b + 16, 'text-anchor': 'middle' }, svg).textContent = y;
+  el('text', { x: m.l + pw / 2, y: H - 4, 'text-anchor': 'middle' }, svg).textContent = 'Grant year';
+  el('text', { x: 11, y: m.t + ph / 2, 'text-anchor': 'middle', transform: `rotate(-90 11 ${m.t + ph / 2})` }, svg).textContent = 'Percentile points';
+  for (const l of lines) el('path', { d: l.pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.y).toFixed(1)},${Y(p.v).toFixed(1)}`).join(''), fill: 'none', stroke: l.color, 'stroke-width': l.w, 'stroke-linejoin': 'round' }, svg);
+  // end labels: section letters, spread apart so they never overlap
+  const ends = lines.filter(l => l.pts.length && (sec === 'all' || l.key === sec)).map(l => ({ l, y: Y(l.pts[l.pts.length - 1].v) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 11) ends[i].y = ends[i - 1].y + 11;
+  const over = ends.length ? Math.max(0, ends[ends.length - 1].y - (m.t + ph)) : 0;
+  ends.forEach(e => el('text', { x: m.l + pw + 6, y: e.y - over + 4, style: `fill:${e.l.color};font-weight:600` }, svg).textContent = e.l.key);
+  // crosshair + tooltip
+  const cross = el('line', { y1: m.t, y2: m.t + ph, stroke: cssVar('--text-3'), 'stroke-width': 1, visibility: 'hidden' }, svg);
+  const shownLines = lines.filter(l => sec === 'all' || l.key === sec);
+  const dots = shownLines.map(l => el('circle', { r: 4, fill: l.color, stroke: cssVar('--surface'), 'stroke-width': 2, visibility: 'hidden' }, svg));
+  const hit = el('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const yr = Math.max(x0, Math.min(x1, Math.round(x0 + (p.x - m.l) / pw * (x1 - x0))));
+    cross.setAttribute('x1', X(yr)); cross.setAttribute('x2', X(yr)); cross.setAttribute('visibility', 'visible');
+    const rows = [];
+    shownLines.forEach((l, i) => { const q = l.pts.find(d => d.y === yr);
+      if (q) { dots[i].setAttribute('cx', X(yr)); dots[i].setAttribute('cy', Y(q.v)); dots[i].setAttribute('visibility', 'visible'); rows.push([q.v, `${SECTIONS[l.key]}: ${signed(q.v)}`]); }
+      else dots[i].setAttribute('visibility', 'hidden'); });
+    showTip(e, `<b>${yr}</b><br>` + rows.sort((a, b) => b[0] - a[0]).map(r => r[1]).join('<br>'));
+  });
+  hit.addEventListener('mouseleave', () => { hideTip(); cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
+  $('#line-legend').innerHTML = secs.map((k, i) => {
+    const c = sec === 'all' ? pal[i] : (k === sec ? cssVar('--series-1') : cssVar('--muted-series'));
+    return `<button type="button" data-sec="${k}" aria-pressed="${k === sec}" title="${k === sec ? 'Show all fields' : 'Highlight this field'}"><span class="sw" style="background:${c}"></span>${SECTIONS[k]}</button>`;
+  }).join('');
+}
+const renderCharts = () => { const s = $('#c-sec').value; renderHeat(s); renderLine(s); };
+$('#c-sec').addEventListener('change', renderCharts);
+$('#line-legend').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = $('#c-sec'); s.value = s.value === b.dataset.sec ? 'all' : b.dataset.sec; renderCharts(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => charts && renderCharts());
+
+// ---------- init ----------
+const sizeFmt = b => b > 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b > 1e6 ? (b / 1e6).toFixed(0) + ' MB' : (b / 1e3).toFixed(0) + ' KB';
+const describe = f => f.startsWith('README') ? 'Column descriptions and notes'
+  : f.includes('top10000') ? 'Top 10,000 patents by age-and-field PageRank (CSV)'
+  : f.endsWith('.parquet') ? 'All patents, all columns (Parquet)'
+  : f.endsWith('.csv.gz') ? 'All patents, all columns (gzipped CSV)' : '';
+(async () => {
+  for (const [k, v] of Object.entries(SECTIONS)) { $('#f-sec').add(new Option(v, k)); $('#c-sec').add(new Option(v, k)); }
+  try { meta = await getJSON('data/meta.json'); } catch { $('#top-table tbody').innerHTML = '<tr><td>Data not available.</td></tr>'; return; }
+  $('#s-n').textContent = (meta.n_patents / 1e6).toFixed(2) + 'M';
+  const per = $('#f-period');
+  per.add(new Option('All years, 1947–2025', 'all'));
+  const gd = document.createElement('optgroup'); gd.label = 'Decades';
+  [...new Set(meta.years.map(y => Math.floor(y / 10) * 10))].forEach(d => gd.appendChild(new Option(`${d}s`, 'd' + d)));
+  const gy = document.createElement('optgroup'); gy.label = 'Single years';
+  [...meta.years].reverse().forEach(y => gy.appendChild(new Option(String(y), String(y))));
+  per.append(gd, gy);
+  $('#dl-body').innerHTML = Object.entries(meta.downloads).map(([f, b]) =>
+    `<tr><td><a href="downloads/${f}" download>${f}</a></td><td>${describe(f)}</td><td class="num">${sizeFmt(b)}</td></tr>`).join('');
+  const pq = Object.keys(meta.downloads).find(f => f.endsWith('.parquet')); if (pq) document.querySelector('.fname').textContent = pq;
+  renderTop();
+  try { charts = await getJSON('data/charts.json'); renderCharts(); } catch { }
+  const h = location.hash.match(/^#us(\d+)$/i); if (h) { $('#lookup-in').value = h[1]; lookup(h[1], { push: false }); }
+})();
+})();
+</script>
+</body>
+</html>

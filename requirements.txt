@@ -1,0 +1,10 @@
+# Versions used for the paper's build (Python 3.12).
+duckdb==1.5.5
+numpy==2.5.3
+pandas==3.0.6
+pyarrow==25.0.1
+scipy==1.18.1
+pytest==9.1.1
+# Stage 00 only (BigQuery extraction)
+google-cloud-bigquery
+google-cloud-bigquery-storage

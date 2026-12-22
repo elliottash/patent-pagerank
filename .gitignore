@@ -1,0 +1,9 @@
+data/
+site/data/
+site/downloads/*.parquet
+site/downloads/*.csv
+site/downloads/*.csv.gz
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
